@@ -1,0 +1,29 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PostList from "./PostList.astro";
+import { type Post, site } from "../lib/blog";
+
+interface Props {
+  posts: Post[];
+  number?: number;
+  totalPages: number;
+}
+const { posts, number = 1, totalPages } = Astro.props;
+---
+<Layout title={number > 1 ? `글 목록 · ${number}페이지` : undefined}>
+  {number === 1 && <p class="home-intro">{site.description}</p>}
+  <section class:list={["archive", { "home-archive": number === 1 }]} aria-labelledby="recent-posts">
+    <div class="section-heading">
+      <h1 id="recent-posts" class="underlined">{number === 1 ? "최근 글" : `글 목록 · ${number}페이지`}</h1>
+      {number === 1 && <a class="quiet-link" href="/blog/">모든 글 <span aria-hidden="true">→</span></a>}
+    </div>
+    <PostList posts={posts} />
+    {totalPages > 1 && (
+      <nav class="pagination" aria-label="글 목록 페이지">
+        {number > 1 ? <a href={number === 2 ? "/" : `/page${number - 1}/`}>← 이전</a> : <span />}
+        <span>{number} / {totalPages}</span>
+        {number < totalPages ? <a href={`/page${number + 1}/`}>다음 →</a> : <span />}
+      </nav>
+    )}
+  </section>
+</Layout>

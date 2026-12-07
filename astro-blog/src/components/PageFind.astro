@@ -1,0 +1,49 @@
+---
+import Search from "astro-pagefind/components/Search";
+---
+<dialog id="search-dialog" aria-labelledby="search-label" data-pagefind-ignore>
+  <div class="search-panel">
+    <div class="search-heading">
+      <h2 id="search-label">글 검색</h2>
+      <form method="dialog"><button class="icon-button" aria-label="검색 닫기">✕</button></form>
+    </div>
+    <Search id="search" className="pagefind-ui" uiOptions={{
+      showImages: false,
+      excerptLength: 15,
+      translations: {
+        placeholder: "글 제목이나 내용 검색",
+        clear_search: "지우기",
+        load_more: "더 보기",
+        search_label: "글 검색",
+        searching: "검색 중…",
+        zero_results: "[SEARCH_TERM] 검색 결과가 없습니다.",
+        one_result: "[SEARCH_TERM] 검색 결과 1개",
+        many_results: "[SEARCH_TERM] 검색 결과 [COUNT]개",
+      },
+    }} />
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#search-dialog");
+  const opener = document.querySelector<HTMLButtonElement>("#open-search");
+
+  function openSearch() {
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    dialog.querySelector("input")?.focus();
+  }
+
+  opener?.addEventListener("click", openSearch);
+  dialog?.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  document.addEventListener("keydown", (event) => {
+    const editable = event.target instanceof HTMLElement &&
+      (event.target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName));
+    if (!editable && (event.key === "/" || ((event.metaKey || event.ctrlKey) && event.key === "k"))) {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+</script>

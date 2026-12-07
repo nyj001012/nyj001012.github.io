@@ -1,0 +1,28 @@
+---
+import { site } from "../lib/blog";
+---
+<div class="comments" data-pagefind-ignore data-repository={site.repository}>
+  <button class="comment-button" type="button">댓글 보기</button>
+</div>
+
+<script>
+  const wrapper = document.querySelector<HTMLElement>(".comments");
+  wrapper?.querySelector("button")?.addEventListener("click", (event) => {
+    const script = document.createElement("script");
+    script.src = "https://utteranc.es/client.js";
+    script.setAttribute("repo", wrapper.dataset.repository ?? "");
+    script.setAttribute("issue-term", "pathname");
+    script.setAttribute("theme", "preferred-color-scheme");
+    script.crossOrigin = "anonymous";
+    script.async = true;
+    const button = event.currentTarget as HTMLButtonElement;
+    button.disabled = true;
+    script.addEventListener("load", () => button.remove(), { once: true });
+    script.addEventListener("error", () => {
+      script.remove();
+      button.disabled = false;
+      button.textContent = "댓글 다시 불러오기";
+    }, { once: true });
+    wrapper.append(script);
+  });
+</script>

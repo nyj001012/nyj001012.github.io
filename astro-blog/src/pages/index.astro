@@ -1,0 +1,7 @@
+---
+import Home from "../components/Home.astro";
+import { getPosts } from "../lib/blog";
+
+const posts = await getPosts();
+---
+<Home posts={posts.slice(0, 10)} totalPages={Math.ceil(posts.length / 10)} />

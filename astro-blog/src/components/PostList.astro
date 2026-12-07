@@ -1,0 +1,28 @@
+---
+import FormattedDate from "./FormattedDate.astro";
+import { categoryInfo, type Post } from "../lib/blog";
+
+interface Props {
+  posts: Post[];
+  showCategories?: boolean;
+}
+
+const { posts, showCategories = true } = Astro.props;
+---
+{posts.length ? (
+  <ul class="post-list">
+    {posts.map(({ data }) => (
+      <li>
+        <a class="post-link" href={data.url}>{data.title}</a>
+        <div class="post-meta">
+          {showCategories && data.categories[0] && (
+            <a href={categoryInfo(data.categories[0]).url} class="category-chip">
+              {categoryInfo(data.categories[0]).title}
+            </a>
+          )}
+          <FormattedDate date={data.date} />
+        </div>
+      </li>
+    ))}
+  </ul>
+) : <p class="muted">이 카테고리에 등록된 글이 없어요.</p>}

@@ -1,0 +1,19 @@
+---
+import type { MarkdownHeading } from "astro";
+
+export interface Heading extends MarkdownHeading {
+  subheadings: Heading[];
+}
+
+interface Props {
+  heading: Heading;
+}
+
+const { heading } = Astro.props;
+---
+<li>
+  <a href={`#${heading.slug}`}>{heading.text}</a>
+  {heading.subheadings.length > 0 && (
+    <ul>{heading.subheadings.map((child) => <Astro.self heading={child} />)}</ul>
+  )}
+</li>

@@ -1,0 +1,12 @@
+---
+interface Props {
+  date: Date;
+}
+
+const { date } = Astro.props;
+const parts = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+}).formatToParts(date);
+const label = parts.filter(({ type }) => type !== "literal").map(({ value }) => value).join(".");
+---
+<time datetime={date.toISOString()}>{label}</time>

@@ -1,0 +1,21 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PostList from "../components/PostList.astro";
+import { archiveAnchor, getPosts, groupPosts } from "../lib/blog";
+
+const tags = [...groupPosts(await getPosts(), "tags")].sort(([a], [b]) => a.localeCompare(b, "ko"));
+---
+<Layout title="태그">
+  <section class="archive">
+    <h1 class="underlined">태그</h1>
+    <nav class="tag-cloud" aria-label="태그 찾아보기">
+      {tags.map(([tag]) => <a href={`#${archiveAnchor(tag)}`}>{tag}</a>)}
+    </nav>
+    {tags.map(([tag, posts]) => (
+      <section class="tag-section" id={archiveAnchor(tag)}>
+        <h2>{tag}</h2>
+        <PostList posts={posts} showCategories={false} />
+      </section>
+    ))}
+  </section>
+</Layout>

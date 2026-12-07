@@ -1,0 +1,16 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { archiveAnchor, categoryGroups, getPosts } from "../lib/blog";
+
+const categories = categoryGroups(await getPosts());
+---
+<Layout title="카테고리">
+  <section class="archive">
+    <h1 class="underlined">카테고리</h1>
+    <ul class="taxonomy">
+      {categories.map(({ name, title, url, posts }) => (
+        <li id={archiveAnchor(name)}><a href={url}>{title}<span>{posts.length}개</span></a></li>
+      ))}
+    </ul>
+  </section>
+</Layout>

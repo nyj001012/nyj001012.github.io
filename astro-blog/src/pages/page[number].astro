@@ -1,0 +1,15 @@
+---
+import Home from "../components/Home.astro";
+import { getPosts } from "../lib/blog";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const totalPages = Math.ceil(posts.length / 10);
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => {
+    const offset = (index + 1) * 10;
+    const number = index + 2;
+    return { params: { number: String(number) }, props: { posts: posts.slice(offset, offset + 10), number, totalPages } };
+  });
+}
+---
+<Home {...Astro.props} />

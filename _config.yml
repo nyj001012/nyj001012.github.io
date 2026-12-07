@@ -158,6 +158,7 @@ include:
   - .htaccess
   - _pages
 exclude:
+  - /astro-blog
   - "*.sublime-project"
   - "*.sublime-workspace"
   - vendor

@@ -1,0 +1,38 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Post from "../components/Post.astro";
+import PostList from "../components/PostList.astro";
+import { categoryGroups, getPosts, type Post as BlogPost } from "../lib/blog";
+
+type Props =
+  | { kind: "post"; post: BlogPost; older?: BlogPost; newer?: BlogPost }
+  | { kind: "category"; title: string; posts: BlogPost[] };
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const route = (url: string) => url.replace(/^\/+|\/+$/g, "");
+  return [
+    ...posts.map((post, index) => ({
+      params: { path: route(post.data.url) },
+      props: { kind: "post" as const, post, older: posts[index + 1], newer: posts[index - 1] },
+    })),
+    ...categoryGroups(posts).map((category) => ({
+      params: { path: route(category.url) },
+      props: { kind: "category" as const, title: category.title, posts: category.posts },
+    })),
+  ];
+}
+
+const page: Props = Astro.props;
+---
+{page.kind === "post" ? (
+  <Post post={page.post} older={page.older} newer={page.newer} />
+) : (
+  <Layout title={page.title}>
+    <section class="archive">
+      <a class="quiet-link back-link" href="/categories/">← 카테고리</a>
+      <h1 class="underlined">{page.title}</h1>
+      <PostList posts={page.posts} showCategories={false} />
+    </section>
+  </Layout>
+)}

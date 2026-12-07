@@ -1,0 +1,63 @@
+---
+import "@fontsource-variable/figtree";
+import "@fontsource/geist-mono";
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+import "../styles/global.css";
+import PageFind from "../components/PageFind.astro";
+import { site } from "../lib/blog";
+
+interface Props {
+  title?: string;
+  description?: string;
+  post?: boolean;
+  noindex?: boolean;
+}
+const { title, description = site.description, post = false, noindex = false } = Astro.props;
+const pageTitle = title ? `${title} · ${site.title}` : site.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={post ? "article" : "website"} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href={site.icon} />
+    <link rel="alternate" type="application/rss+xml" href="/feed.xml" title={site.title} />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+    <header class="masthead" data-pagefind-ignore>
+      <div class="frame masthead-inner">
+        <a class="wordmark" href="/">
+          <img src={site.icon} alt="" width="30" height="30" />
+          <span>{site.title}</span>
+        </a>
+        <nav aria-label="주 메뉴">
+          <a href="/blog/" aria-current={path === "/blog/" ? "page" : undefined}>글</a>
+          <a href="/categories/" aria-current={path === "/categories/" ? "page" : undefined}>카테고리</a>
+          <button class="icon-button" type="button" id="open-search" aria-label="글 검색" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.25 15.25 4.5 4.5" stroke-linecap="round" />
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="frame"><slot /></main>
+    <footer class="frame site-footer" data-pagefind-ignore>
+      <a href="/">{site.title}</a>
+      <div><a href="/tags/">태그</a><a href="/feed.xml">RSS</a></div>
+    </footer>
+    <PageFind />
+  </body>
+</html>

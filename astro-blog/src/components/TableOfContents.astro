@@ -1,0 +1,25 @@
+---
+import type { MarkdownHeading } from "astro";
+import TableOfContentsHeading, { type Heading } from "./TableOfContentsHeading.astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const toc: Heading[] = [];
+const parents: Heading[] = [];
+
+for (const item of Astro.props.headings) {
+  const heading: Heading = { ...item, subheadings: [] };
+  while (parents.length && parents[parents.length - 1].depth >= heading.depth) parents.pop();
+  const parent = parents[parents.length - 1];
+  (parent?.subheadings ?? toc).push(heading);
+  parents.push(heading);
+}
+---
+<details class="toc" data-pagefind-ignore>
+  <summary>목차</summary>
+  <nav aria-label="글 목차">
+    <ul>{toc.map((heading) => <TableOfContentsHeading heading={heading} />)}</ul>
+  </nav>
+</details>

@@ -1,0 +1,76 @@
+---
+import { render } from "astro:content";
+import "katex/dist/katex.min.css";
+import Layout from "../layouts/Layout.astro";
+import FormattedDate from "./FormattedDate.astro";
+import TableOfContents from "./TableOfContents.astro";
+import Comments from "./Comments.astro";
+import { archiveAnchor, categoryInfo, type Post } from "../lib/blog";
+
+interface Props {
+  post: Post;
+  older?: Post;
+  newer?: Post;
+}
+const { post, older, newer } = Astro.props;
+const { Content, headings } = await render(post);
+const { data } = post;
+---
+<Layout title={data.title} description={data.description || undefined} post>
+  <article class="post" data-pagefind-body={data.search ? true : undefined} data-pagefind-ignore={data.search ? undefined : "all"}>
+    <header class="post-heading">
+      <div class="post-meta">
+        {data.categories.map((name) => (
+          <a class="category-chip" href={categoryInfo(name).url}>{categoryInfo(name).title}</a>
+        ))}
+      </div>
+      <h1 data-pagefind-meta="title">{data.title}</h1>
+      <div class="post-meta post-dates">
+        <FormattedDate date={data.date} />
+        {data.updated && <span>수정 <FormattedDate date={data.updated} /></span>}
+      </div>
+    </header>
+    {data.toc && headings.length > 0 && <TableOfContents headings={headings} />}
+    <div class="prose"><Content /></div>
+    {data.tags.length > 0 && (
+      <nav class="tag-cloud post-tags" aria-label="이 글의 태그" data-pagefind-ignore>
+        {data.tags.map((tag) => <a href={`/tags/#${archiveAnchor(tag)}`}>#{tag}</a>)}
+      </nav>
+    )}
+  </article>
+  {(older || newer) && (
+    <nav class="post-navigation" aria-label="앞뒤 글" data-pagefind-ignore>
+      {older ? <a href={older.data.url}><small>← 이전 글</small>{older.data.title}</a> : <span />}
+      {newer && <a href={newer.data.url}><small>다음 글 →</small>{newer.data.title}</a>}
+    </nav>
+  )}
+  {data.comments && <Comments /> }
+</Layout>
+
+<script>
+  for (const pre of document.querySelectorAll<HTMLPreElement>(".prose pre")) {
+    if (!navigator.clipboard) break;
+    const code = pre.querySelector("code");
+    if (!code) continue;
+    const wrapper = document.createElement("div");
+    wrapper.className = "code-block";
+    pre.before(wrapper);
+    wrapper.append(pre);
+    const button = document.createElement("button");
+    button.className = "copy-code";
+    button.type = "button";
+    button.textContent = "복사";
+    button.setAttribute("aria-label", "코드 복사");
+    button.setAttribute("aria-live", "polite");
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.innerText);
+        button.textContent = "복사됨";
+      } catch {
+        button.textContent = "복사 실패";
+      }
+      window.setTimeout(() => { button.textContent = "복사"; }, 1800);
+    });
+    wrapper.append(button);
+  }
+</script>

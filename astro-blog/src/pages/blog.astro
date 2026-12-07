@@ -1,0 +1,13 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PostList from "../components/PostList.astro";
+import { getPosts } from "../lib/blog";
+
+const posts = await getPosts();
+---
+<Layout title="모든 글">
+  <section class="archive">
+    <h1 class="underlined">모든 글</h1>
+    <PostList posts={posts} />
+  </section>
+</Layout>
